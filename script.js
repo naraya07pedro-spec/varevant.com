@@ -52,15 +52,38 @@ if(footerLinks){
   });
 }
 
-const form=$('#consult-form'), success=$('#form-success');
-form?.addEventListener('submit',e=>{
- e.preventDefault();
- const fd=new FormData(form);
- const subject=encodeURIComponent(`Private Consultation — ${fd.get('company')||fd.get('name')}`);
- const body=encodeURIComponent(`Name: ${fd.get('name')}\nCompany: ${fd.get('company')}\nWork email: ${fd.get('email')}\nWebsite: ${fd.get('website')||'Not provided'}\n\nOperational context:\n${fd.get('context')}`);
- form.hidden=true;success.hidden=false;
- // Opens the user's mail client as a resilient static-site fallback.
- setTimeout(()=>window.location.href=`mailto:evan@varevant.com?subject=${subject}&body=${body}`,350);
-});
+const consultForm = $('#consult-form');
+if (consultForm) {
+  const status = $('#consult-status');
+  const draft = $('#consult-draft');
+
+  consultForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const fields = new FormData(consultForm);
+    const subject = `Private Consultation — ${fields.get('company')}`;
+    const body = [
+      `Name: ${fields.get('name')}`,
+      `Company: ${fields.get('company')}`,
+      `Work email: ${fields.get('email')}`,
+      `Website: ${fields.get('website') || 'Not provided'}`,
+      '',
+      'Operational context:',
+      fields.get('context').replace(/\r?\n/g, '\r\n'),
+    ].join('\r\n');
+
+    draft.href = `mailto:evan@varevant.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    draft.hidden = false;
+    status.textContent = 'Nothing has been sent. Open the draft, review it, and send it from your email app when ready.';
+  });
+
+  consultForm.addEventListener('input', () => {
+    if (draft.hidden) return;
+    draft.hidden = true;
+    draft.removeAttribute('href');
+    status.textContent = 'Nothing has been sent. Prepare a new draft to include your changes.';
+  });
+
+  consultForm.hidden = false;
+}
 
 document.addEventListener('mousemove',e=>{const g=$('.cursor-glow');if(g){g.style.left=e.clientX+'px';g.style.top=e.clientY+'px'}},{passive:true});
